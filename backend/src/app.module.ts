@@ -12,14 +12,14 @@ import { ApiPokemonService } from './api/api-pokemon';
 import { TypeImportService } from './api/api-type';
 import { ImportController } from './app.controller';
 import { ImportAllDataService } from './app.service';
-import { PrismaService } from './prisma/prisma.service';
+import { PrismaModule } from './prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [ChatModule],
+  imports: [PrismaModule, ChatModule, AuthModule],
   controllers: [ImportController],
   providers: [
     ImportAllDataService,
-    PrismaService,
     ApiPokemonService,
     MoveImportService,
     MoveDamageClassImportService,

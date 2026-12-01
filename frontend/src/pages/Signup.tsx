@@ -18,8 +18,12 @@ export default function Signup() {
         setError("Input cannot be empty");
         return
       }
-      if ( password.length < 5 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
-        setError('Le mot de passe doit faire au moins 5 caractères, avec une lettre et un chiffre.')
+      if ( password.length < 5 || password.length > 72) {
+        setError('Password too short or too long')
+        return
+      }
+      if ( !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+        setError('Password should conntain at least 1 alphabet and 1 number')
         return
       }
       if (password !== confirmPassword) {

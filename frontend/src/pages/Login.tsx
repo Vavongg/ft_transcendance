@@ -1,6 +1,7 @@
 import { type FormEvent } from 'react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/auth';
 
 export default function Login() {
     const [username, setUsername] = useState('');
@@ -8,6 +9,7 @@ export default function Login() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
     const navigate = useNavigate();
+    const { user, loading: authLoading, login } = useAuth();
 
     const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault(); //evite que ca refresh apres chaque evenement
@@ -18,24 +20,26 @@ export default function Login() {
       }
       setLoading(true)
       try{
-        const response = await fetch('/api/auth/login', {
-            method:'POST',
-            headers:{'Content-Type':'application/json'}, // dire au backend que ce qui arrive est en JSON
-            body:JSON.stringify({username, password }), // change les variable en "login":"Oshawott","password":"123Oshawott"
-        })
-        if (!response.ok) {
-            setError(response.status === 401?'Username or password incorrect.':'Error Server: try later.');
-            return;
-        }
-        navigate('/');
+        await login(username, password);
+        navigate('/', { replace: true });
       }
-      catch{
-        setError('Server not avaiable');
+      catch (err) {
+        let message = err instanceof Error ? err.message : 'Server not available'; // si catch autre chose que Error, envoie juste l'ô msg
+        if(message === 'Invalid credentials'){
+          message = 'Username or password incorrect.';
+        }
+        setError(message);
       }
       finally {
         setLoading(false);
       }
     }
+  if (authLoading) {
+    return <p className="p-6">Loading...</p>;
+  }
+  if (user) {
+    return <Navigate to="/" replace={true} />;
+  }
   return(
       <form onSubmit={handleLogin} className="flex h-full  items-center justify-center p-6">
         <section className="flex flex-col gap-3 w-full max-w-md rounded-2xl border border-white/10 bg-black/45 p-8 shadow-xl ">

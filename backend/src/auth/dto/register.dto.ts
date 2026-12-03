@@ -2,13 +2,13 @@ import { IsString, IsNotEmpty, MaxLength, MinLength, IsEmail, Matches } from 'cl
 import { Transform } from 'class-transformer';
 
 export class RegisterDto {
-    @Transform(({ value }) => typeof value === 'string' ? value.trim() : value,)
+    @Transform(({ value }) => typeof value === 'string' ? value.trim() : value)
     @IsString()
     @IsNotEmpty()
     @MaxLength(30)
     username: string;
 
-    @Transform(({ value }) => typeof value === 'string' ? value.trim().toLowerCase() : value,)
+    @Transform(({ value }) => typeof value === 'string' ? value.trim().toLowerCase() : value)
     @IsString()
     @IsNotEmpty()
     @IsEmail()

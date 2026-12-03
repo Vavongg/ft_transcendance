@@ -2,9 +2,6 @@ import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { io, type Socket } from 'socket.io-client'
 
 type Message = { id: number; sender: string; content: string; createdAt: string }
-// Identité temporaire de dev : sera remplacée par l'authentification de Lyris.
-const username = new URLSearchParams(window.location.search).get('as') ?? 'Spheal'
-const userId = username === 'Oshawott' ? 9002 : 9001
 
 // Conteneur du panneau de chat latéral.
 export default function ChatPanel() {
@@ -18,6 +15,7 @@ export default function ChatPanel() {
 // Gère les messages de démonstration et le brouillon du chat général.
  function GeneralChat() {
     const [messages, setMessages] = useState<Message[]>([]);
+    const [notification, setNotification] = useState<string | null>(null);
     const [draft, setDraft] = useState('');
     const [error, setError] = useState('');
     const [connected, setConnected] = useState(false);
@@ -32,9 +30,19 @@ export default function ChatPanel() {
         scrollToBottom();
     }, [messages]);
 
+    useEffect(() => {
+      if (!notification) {
+        return;
+      }
+      const timer = window.setTimeout(() => {setNotification(null);}, 30000); // 60 000 ms = 1 minute
+      return () => {
+        window.clearTimeout(timer);
+      };
+    }, [notification]);
+
     // TMP TESTER
     useEffect(() => {
-        const socket = io({ auth: { userId, username } });
+        const socket = io({ withCredentials: true });
         socketRef.current = socket;
         //if (import.meta.env.DEV) Object.assign(window, { socket }); // [ DEBUG ] rendre le socket accessible sur la console du navigateur
 
@@ -42,8 +50,11 @@ export default function ChatPanel() {
         socket.on('disconnect', () => setConnected(false));
         socket.on('connect_error', () => setConnected(false));
         socket.on('chat:history', (history: Message[]) => setMessages(history));
+        socket.on('notification', (message: string) => {
+          setNotification(message);
+        });
         socket.on('chat:message', (message: Message) => {
-            setMessages((current) => [...current, message]);
+          setMessages((current) => [...current, message]);
         });
         socket.on('chat:error', (err: { message: string }) => setError(err.message));
         socket.on('exception', () => setError('Message invalide'));
@@ -73,6 +84,9 @@ export default function ChatPanel() {
             <strong>{message.sender} :</strong> {message.content}
             </p>
         ))}
+        {notification && (
+          <p className="mb-2 text-xs text-white/60">{notification}</p>
+        )}
         <div ref={messagesEndRef}/>
       </div >
       {error && <p className="mb-2 text-red-400">{error}</p>}

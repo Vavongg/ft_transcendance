@@ -38,7 +38,7 @@ export default function Layout() {
         <main className="min-h-0 min-w-0 flex-1 overflow-y-auto rounded-xl">
           <Outlet />
         </main>
-          <ChatPanel />
+          {user && <ChatPanel />}
       </div>
     </div>
   )
